@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Latihan Modulo 9 dan 11</title>
+<meta name="claude:search" content="Latihan menghitung sisa bagi 9 dan 11 pada perkalian bilangan 2 sampai 4 digit. Pengguna mengisi jawaban per langkah, memeriksanya, dan melihat cara penyelesaian serta skor. Tampilan seperti kertas berpetak.">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14302b;--mute:#56706a;--line:#cbdad5;--acc:#0f766e;--on:#fff;--ok:#15803d;--no:#be123c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1f1c;--card:#172c28;--ink:#e6f2ee;--mute:#9bb8b0;--line:#2e4a44;--acc:#4fd1c0;--on:#08201c;--ok:#6ee7a0;--no:#ff8fa8;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1f1c;--card:#172c28;--ink:#e6f2ee;--mute:#9bb8b0;--line:#2e4a44;--acc:#4fd1c0;--on:#08201c;--ok:#6ee7a0;--no:#ff8fa8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0 12px}
+h2{font-size:1.05rem;margin:0 0 8px}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+.soal{font-size:2.2rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+input{width:84px;font:inherit;font-size:1.2rem;text-align:center;padding:6px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input.ok{border-color:var(--ok)}input.no{border-color:var(--no)}
+button{font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.p,button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;margin-bottom:12px}.row button{flex:1}
+.cara p{margin:6px 0}
+#msg{font-weight:600;text-align:center;min-height:1.5em}
+#panggung{position:relative;height:200px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.br{display:flex;justify-content:center;align-items:center;gap:5px;min-height:52px}
+.t{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.d,.h{min-width:42px;padding:6px 8px;text-align:center;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.h{background:var(--acc);border-color:var(--acc);color:var(--on);box-shadow:0 0 18px var(--acc)}
+.plus{border-color:var(--ok);color:var(--ok)}.min{border-color:var(--no);color:var(--no)}
+#ket{min-height:6em;text-align:center}
+progress{width:100%;height:6px;accent-color:var(--acc);margin-bottom:10px}
+button:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<h1 style="margin-bottom:0">Latihan modulo 9 dan 11</h1>
+<p style="margin:0 0 12px;color:var(--mute)">by mathnology</p>
+<div class="row" id="digit1" role="group" aria-label="Jumlah digit bilangan pertama" style="align-items:center"><span style="width:96px">Bilangan 1</span></div>
+<div class="row" id="digit2" role="group" aria-label="Jumlah digit bilangan kedua" style="align-items:center"><span style="width:96px">Bilangan 2</span></div>
+<section>
+<h2>Pelajari selangkah demi selangkah</h2>
+<div class="row"><button id="m9">Modulo 9</button><button id="m11">Modulo 11</button></div>
+<div id="panggung" aria-hidden="true"></div>
+<p id="ket" aria-live="polite"></p>
+<progress id="maju"></progress>
+<div class="row"><button id="mundur">Kembali</button><button class="p" id="lanjut">Lanjut</button></div>
+<button id="contoh" style="width:100%">Jelaskan soal latihan saya</button>
+</section>
+<h2>Latihan</h2>
+<div class="row" id="mode"></div>
+<section>
+<div class="soal" id="soal"></div>
+<div class="row" style="margin:8px 0 0"><button id="baru">Soal baru</button><button id="ubah">Pakai angka sendiri</button></div>
+<div id="sendiri" hidden>
+<label>Bilangan pertama <input id="x" inputmode="numeric" maxlength="3"></label>
+<label>Bilangan kedua <input id="y" inputmode="numeric" maxlength="3"></label>
+<button id="pakai">Gunakan angka ini</button>
+</div>
+</section>
+<div id="isian"></div>
+<div class="row"><button class="p" id="cek">Periksa jawaban</button><button id="lihat">Lihat cara</button></div>
+<p id="msg" role="status"></p>
+<p id="skor" style="text-align:center;color:var(--mute)"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mode=[9,11],a,b,benar=0,total=0,dinilai=false;
+const sisa=(n,m)=>n%m;
+function rantai(s,m){
+  let teks='';
+  while(s>(m===9?9:10)){
+    const d=String(s).split('').map(Number);
+    if(m===11)d.reverse();
+    s=d.reduce((t,x,j)=>t+(m===11&&j%2?-x:x),0);
+    teks+=` → ${d.join(m===9?' + ':' − ')} = ${s}`;
+  }
+  if(s<0){const r=(s%11+11)%11;teks+=` → ${s} + ${r-s} = ${r}`}
+  if(m===9&&s===9)teks+=' → 0';
+  return teks;
+}
+function langkah(n,m){
+  const d=String(n).split('').map(Number);
+  if(m===9){const s=d.reduce((p,q)=>p+q,0);return `${n}: ${d.join(' + ')} = ${s}${rantai(s,9)}, sisa <b>${n%9}</b>`}
+  let teks='',s=0;
+  d.reverse().forEach((v,i)=>{const t=i%2?-1:1;s+=t*v;teks+=(i?(t>0?' + ':' − '):'')+v});
+  return `${n}: ${teks} = ${s}${rantai(s,11)}, sisa <b>${n%11}</b>`;
+}
+function gambar(){
+  $('soal').textContent=`${a} × ${b}`;
+  $('isian').innerHTML=mode.map(m=>`<section><h2>Modulo ${m}</h2>${
+    [[`Sisa ${a}`,sisa(a,m)],[`Sisa ${b}`,sisa(b,m)],[`Sisa hasil ${a} × ${b}`,sisa(a*b,m)]]
+    .map(([l,k])=>`<label>${l}<input inputmode="numeric" maxlength="2" data-k="${k}"></label>`).join('')
+  }<div class="cara" data-m="${m}" hidden></div></section>`).join('');
+  $('msg').textContent='';dinilai=false;
+}
+const dg=[3,3],panjang=k=>k||2+Math.floor(Math.random()*3);
+function acak(){const r=k=>{k=panjang(k);return 10**(k-1)+Math.floor(Math.random()*10**(k-1)*9)};a=r(dg[0]);b=r(dg[1]);gambar()}
+function skor(){$('skor').textContent=total?`Benar pada percobaan pertama: ${benar} dari ${total} soal`:''}
+$('cek').onclick=()=>{
+  const isi=[...document.querySelectorAll('#isian input')];
+  if(isi.some(i=>!/^\d+$/.test(i.value.trim()))){$('msg').textContent='Isi semua kotak dengan angka dulu.';return}
+  let salah=0;
+  isi.forEach(i=>{const ok=Number(i.value)===Number(i.dataset.k);i.className=ok?'ok':'no';if(!ok)salah++});
+  $('msg').textContent=salah?`Ada ${salah} jawaban yang belum tepat (kotak merah). Coba lagi.`:'Semua jawaban benar.';
+  if(!dinilai){dinilai=true;total++;if(!salah)benar++;skor()}
+};
+$('lihat').onclick=()=>{
+  if(!dinilai){dinilai=true;total++;skor()}
+  document.querySelectorAll('.cara').forEach(el=>{
+    const m=+el.dataset.m,p=a%m,q=b%m;
+    el.hidden=false;
+    el.innerHTML=`<p>${langkah(a,m)}</p><p>${langkah(b,m)}</p><p>Hasil: ${p} × ${q} = ${p*q}, ${p*q}${rantai(p*q,m)}, sisa <b>${p*q%m}</b></p>`;
+  });
+};
+$('baru').onclick=acak;
+$('ubah').onclick=()=>$('sendiri').hidden=!$('sendiri').hidden;
+$('pakai').onclick=()=>{
+  const x=$('x').value.trim(),y=$('y').value.trim();
+  if(![x,y].every((v,i)=>/^[1-9]\d{1,3}$/.test(v)&&(!dg[i]||v.length===dg[i]))){const t=k=>k?k+' digit':'2 sampai 4 digit';$('msg').textContent=`Bilangan pertama harus ${t(dg[0])} dan kedua ${t(dg[1])}.`;return}
+  a=+x;b=+y;gambar();
+};
+[['Mod 9',[9]],['Mod 11',[11]],['Keduanya',[9,11]]].forEach(([n,v],i)=>{
+  const t=document.createElement('button');t.textContent=n;t.setAttribute('aria-pressed',i===2);
+  t.onclick=()=>{mode=v;[...$('mode').children].forEach(c=>c.setAttribute('aria-pressed',c===t));gambar()};
+  $('mode').append(t);
+});
+acak();
+
+let lm=9,ca=487,cb=293,n=0,alur=[];
+// token: [kunci, teks, kelas, kunci asal]
+function susun(){
+  const m=lm,T=(k,t,c='',f=[])=>[k,String(t),c,f];
+  const angka=(p,v)=>String(v).split('').map((d,i)=>T(p+i,d,'d'));
+  let A=angka('a',ca),B=angka('b',cb);
+  const X=()=>[T('x','×')];
+  alur=[];
+  const catat=ket=>alur.push({baris:[A,X(),B],ket});
+  catat(`Kita cari sisa bagi ${m} dari <b>${ca} × ${cb}</b> tanpa menghitung perkalian besarnya.`);
+  const olah=(p,v,set)=>{
+    const d=String(v).split('').map(Number);let s;
+    const N=d.length;
+    if(m===9){
+      s=d.reduce((t,x)=>t+x,0);
+      set(d.flatMap((x,i)=>i?[T(p+'o'+i,'+'),T(p+i,x,'d')]:[T(p+i,x,'d')]));
+      catat(`Pisahkan digit ${v}, lalu jumlahkan semuanya.`);
+    }else{
+      const cls=i=>(N-1-i)%2?'d min':'d plus';
+      set(d.map((x,i)=>T(p+i,x,cls(i))));
+      catat(`Beri tanda dari <b>kanan</b>: hijau (+) dan merah (−) bergantian.`);
+      const t=[];let teks='';s=0;
+      for(let j=0;j<N;j++){
+        const i=N-1-j,op=j%2?'−':'+';
+        if(j){t.push(T(p+'o'+j,op));teks+=` ${op} `}
+        t.push(T(p+i,d[i],cls(i)));teks+=d[i];s+=j%2?-d[i]:d[i];
+      }
+      set(t);
+      catat(`Digit ${v} berpindah: mulai dari satuan, ${teks}.`);
+    }
+    const asal=d.flatMap((_,i)=>[p+i,p+'o'+i]);
+    set([T(p+'s',s,'h',asal)]);
+    catat(`Semua digit melebur menjadi <b>${s}</b>.`);
+    const {r,k}=ringkas(p,s,(t,ket)=>{set(t);catat(ket)});
+    set([T(p+'n',v),T(p+'e','→'),T(p+'r',r,'h',[k])]);
+    catat(`Jadi sisa ${v} adalah <b>${r}</b>.`);
+    return r;
+  };
+  // ulangi penjumlahan digit sampai hasilnya cukup kecil
+  function ringkas(p,s,tulis){
+    let k=p==='h'?'h':p+'s',i=0;
+    while(s>(m===9?9:10)){
+      const d=String(s).split('').map(Number);
+      if(m===11)d.reverse();
+      const t=[],kunci=[];let v=0,teks='';
+      d.forEach((x,j)=>{
+        const min=m===11&&j%2,op=min?'−':'+',id=p+i+'d'+j;
+        if(j){t.push(T(id+'o',op));kunci.push(id+'o');teks+=` ${op} `}
+        t.push(T(id,x,m===9?'d':min?'d min':'d plus',[k]));kunci.push(id);
+        v+=min?-x:x;teks+=x;
+      });
+      tulis(t,`${s} masih 2 digit atau lebih, jadi ${m===9?'jumlahkan lagi digitnya':'ulangi cara + − dari kanan'}.`);
+      k=p+i+'s';s=v;i++;
+      tulis([T(k,s,'h',kunci)],`${teks} = <b>${s}</b>.`);
+    }
+    if(s<0||(m===9&&s===9)){
+      const r=s<0?(s%11+11)%11:0,baru=p+'t';
+      let asal=[k];
+      if(s<0){
+        const t=r-s,plus=p+'pl',sebelas=p+'sb';
+        tulis([T(k,s,'d min')],`Hasilnya <b>${s}</b>, masih negatif. Sisa bagi tidak boleh negatif.`);
+        tulis([T(k,s,'d min'),T(plus,'+'),T(sebelas,t,'d plus')],`Maka <b>tambahkan ${t}</b>.`);
+        asal=[k,plus,sebelas];
+      }
+      tulis([T(baru,r,'h',asal)],s<0?`${s} + ${r-s} = <b>${r}</b>`:'Di modulo 9, angka 9 sama dengan <b>0</b>.');
+      return {r,k:baru};
+    }
+    return {r:s,k};
+  }
+  const r=olah('a',ca,v=>A=v),q=olah('b',cb,v=>B=v),h=r*q;
+  alur.push({baris:[[T('ar',r,'h'),T('x','×'),T('br',q,'h')]],ket:'Sekarang cukup kalikan kedua sisanya.'});
+  alur.push({baris:[[T('h',h,'h',['ar','x','br'])]],ket:`${r} × ${q} = <b>${h}</b>.`});
+  const akhir=ringkas('h',h,(t,ket)=>alur.push({baris:[t],ket})),z=akhir.r,zk=akhir.k;
+  alur.push({baris:[[T(zk,z,'h')]],ket:`Jawabannya: sisa bagi ${m} adalah <b>${z}</b>.`});
+  alur.push({baris:[[T('n',ca*cb,'d')],[T('e','↓')],[T(zk,z,'h')]],ket:`Bukti: ${ca} × ${cb} = ${ca*cb}, dan sisa baginya dengan ${m} memang <b>${z}</b>.`});
+}
+const diam=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tampil(){
+  const P=$('panggung'),lama={};
+  const dasar=P.getBoundingClientRect();
+  P.querySelectorAll('[data-t]').forEach(e=>{const r=e.getBoundingClientRect();lama[e.dataset.t]={x:r.left-dasar.left,y:r.top-dasar.top,w:r.width,h:r.height,el:e}});
+  const {baris,ket}=alur[n];
+  P.innerHTML=baris.map(br=>`<div class="br">${br.map(([k,t,c])=>`<span class="t ${c}" data-t="${k}">${t}</span>`).join('')}</div>`).join('');
+  $('ket').innerHTML=ket;
+  $('maju').max=alur.length-1;$('maju').value=n;
+  $('mundur').disabled=!n;
+  $('lanjut').textContent=n===alur.length-1?'Ulangi':'Lanjut';
+  if(diam||!P.animate)return;
+  const kini=P.getBoundingClientRect(),o={duration:750,easing:'cubic-bezier(.34,1.4,.5,1)'},ada={};
+  baris.flat().forEach(([k,,,f])=>{
+    ada[k]=1;
+    const e=P.querySelector(`[data-t="${k}"]`),r=e.getBoundingClientRect(),x=r.left-kini.left,y=r.top-kini.top,d=lama[k];
+    if(d){e.animate([{transform:`translate(${d.x-x}px,${d.y-y}px)`},{transform:'none'}],o);return}
+    e.animate([{opacity:0,transform:'scale(.2) rotate(-25deg)',filter:'blur(10px)',borderRadius:'50%'},{opacity:1,transform:'none',filter:'blur(0)'}],{...o,delay:f.length?350:0,fill:'backwards'});
+    f.forEach(j=>{
+      const s=lama[j];if(!s)return;
+      const g=s.el.cloneNode(true);g.removeAttribute('data-t');
+      Object.assign(g.style,{position:'absolute',left:s.x+'px',top:s.y+'px',width:s.w+'px',height:s.h+'px',margin:0});
+      P.append(g);
+      g.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${x-s.x}px,${y-s.y}px) scale(.3)`,filter:'blur(8px)'}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove();
+    });
+  });
+}
+function mulai(m){
+  lm=m;n=0;susun();
+  $('m9').setAttribute('aria-pressed',m===9);$('m11').setAttribute('aria-pressed',m===11);
+  $('panggung').innerHTML='';tampil();
+}
+$('m9').onclick=()=>mulai(9);
+$('m11').onclick=()=>mulai(11);
+$('lanjut').onclick=()=>{n=(n+1)%alur.length;tampil()};
+$('mundur').onclick=()=>{if(n){n--;tampil()}};
+$('contoh').onclick=()=>{ca=a;cb=b;mulai(lm)};
+mulai(9);
+[0,1].forEach(s=>[2,3,4,0].forEach(k=>{
+  const baris=$('digit'+(s+1)),t=document.createElement('button');
+  t.textContent=k||'Acak';t.style.padding='8px 4px';t.setAttribute('aria-pressed',k===3);
+  t.onclick=()=>{
+    dg[s]=k;baris.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===t));
+    ca={2:48,3:487,4:4873}[panjang(dg[0])];cb={2:72,3:293,4:2190}[panjang(dg[1])];
+    const kotak=$(s?'y':'x');kotak.maxLength=k||4;kotak.value='';
+    mulai(lm);acak();
+  };
+  baris.append(t);
+}));
+</script>
+</body>
+</html>
